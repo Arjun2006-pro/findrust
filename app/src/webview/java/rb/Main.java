@@ -72,21 +72,23 @@ public class Main extends Activity {
    super.onCreate(state); prefs=getSharedPreferences("browser_settings",MODE_PRIVATE);
    getWindow().setStatusBarColor(Color.BLACK); getWindow().setNavigationBarColor(Color.BLACK); getWindow().getDecorView().setSystemUiVisibility(0);
    LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Color.BLACK);
-   TextView brand=new TextView(this); brand.setText("O B S I D I A N   /   RUSTBROWSER"); brand.setTextColor(0xffaaaaaa); brand.setTextSize(11); brand.setLetterSpacing(0.08f); brand.setPadding(dp(16),dp(12),dp(16),dp(10)); root.addView(brand);
-   LinearLayout bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL); bar.setPadding(dp(5),dp(4),dp(5),dp(8)); bar.setBackgroundColor(Color.BLACK);
-   address=new EditText(this); address.setSingleLine(true); address.setTextColor(0xffeeeeee); address.setHintTextColor(0xff888888); address.setTextSize(14); address.setPadding(dp(12),0,dp(12),0); address.setBackground(panel(0xff141414,0xff333333,16)); address.setHint("Search or enter URL"); address.setInputType(17); address.setImeOptions(EditorInfo.IME_ACTION_GO);
-   bar.addView(button("‹",()->{if(web.canGoBack())web.goBack();}));
-   bar.addView(button("›",()->{if(web.canGoForward())web.goForward();}));
-   bar.addView(address,new LinearLayout.LayoutParams(0,dp(44),1));
-   bar.addView(button("Go",()->go(address.getText().toString())));
-   bar.addView(button("↻",()->web.reload()));
-   root.addView(bar);
-   LinearLayout tools=new LinearLayout(this); tabButton=button("Tabs 0",()->showTabs()); tools.addView(tabButton); tools.addView(button("+",()->newTab())); tools.addView(button("Home",()->go(home()))); tools.addView(button("Settings",()->showSettings())); root.addView(tools);
-   Button security=button("SECURITY  /  HTTPS FIRST",()->new android.app.AlertDialog.Builder(this).setTitle("Privacy & Security").setMessage("HTTPS-first navigation\nThird-party cookies blocked\nCamera, microphone and location denied\nLocal file access disabled\nSafe Browsing enabled\nInvalid certificates rejected by WebView\n\nThese protections do not hide activity from network providers or device administrators.").setPositiveButton("Close",null).show()); root.addView(security,new LinearLayout.LayoutParams(-1,dp(38)));
+   root.setFocusableInTouchMode(true);
+   LinearLayout island=new LinearLayout(this); island.setOrientation(LinearLayout.VERTICAL); island.setPadding(dp(8),dp(5),dp(8),dp(5)); island.setBackground(panel(0xff101010,0xff383838,26));
+   LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(-1,-2);ip.setMargins(dp(12),dp(8),dp(12),dp(8));root.addView(island,ip);
+   LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);island.addView(bar);
+   TextView mark=new TextView(this);mark.setText("◈");mark.setTextColor(Color.WHITE);mark.setTextSize(22);mark.setPadding(dp(8),0,dp(8),0);bar.addView(mark);
+   address=new EditText(this);address.setSingleLine(true);address.setTextColor(Color.WHITE);address.setHintTextColor(0xff999999);address.setTextSize(14);address.setPadding(dp(6),0,dp(6),0);address.setBackgroundColor(Color.TRANSPARENT);address.setHint("Search or enter URL");address.setInputType(17);address.setImeOptions(EditorInfo.IME_ACTION_GO);bar.addView(address,new LinearLayout.LayoutParams(0,dp(46),1));
+   LinearLayout controls=new LinearLayout(this);controls.setOrientation(LinearLayout.VERTICAL);controls.setVisibility(View.GONE);island.addView(controls);
+   LinearLayout nav=new LinearLayout(this);nav.setGravity(Gravity.CENTER);controls.addView(nav);
+   nav.addView(button("‹",()->{if(web.canGoBack())web.goBack();}));nav.addView(button("›",()->{if(web.canGoForward())web.goForward();}));nav.addView(button("↻",()->web.reload()));nav.addView(button("Home",()->go(home())));nav.addView(button("Go",()->go(address.getText().toString())));
+   LinearLayout tools=new LinearLayout(this);tools.setGravity(Gravity.CENTER);controls.addView(tools);tabButton=button("Tabs 0",()->showTabs());tools.addView(tabButton);tools.addView(button("+",()->newTab()));tools.addView(button("Settings",()->showSettings()));
+   Button expand=button("⋯",()->{if(controls.getVisibility()==View.VISIBLE){address.clearFocus();controls.setVisibility(View.GONE);}else controls.setVisibility(View.VISIBLE);});bar.addView(expand);
+   address.setOnFocusChangeListener((v,focused)->{if(focused){controls.setVisibility(View.VISIBLE);controls.setAlpha(0f);controls.animate().alpha(1f).setDuration(160).start();}else controls.setVisibility(View.GONE);});
+   address.setOnClickListener(v->controls.setVisibility(View.VISIBLE));
    progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal); progress.setProgressTintList(android.content.res.ColorStateList.valueOf(0xffdddddd)); progress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff222222)); root.addView(progress,new LinearLayout.LayoutParams(-1,dp(2)));
    viewport=new FrameLayout(this);root.addView(viewport,new LinearLayout.LayoutParams(-1,0,1));
    address.setOnEditorActionListener((v,id,event)->{if(id==EditorInfo.IME_ACTION_GO){go(address.getText().toString());return true;}return false;});
-   setContentView(root); newTab(); if(state!=null)web.restoreState(state);
+   setContentView(root); root.requestFocus(); newTab(); if(state!=null)web.restoreState(state);
  }
  private WebView createWeb(){
    WebView web=new WebView(this);web.setBackgroundColor(Color.BLACK);
