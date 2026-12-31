@@ -39,12 +39,13 @@ public class Main extends Activity {
    root.addView(bar);
    progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal); root.addView(progress,new LinearLayout.LayoutParams(-1,6));
    web=new WebView(this); root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
-   WebSettings settings=web.getSettings(); settings.setJavaScriptEnabled(true); settings.setDomStorageEnabled(true); settings.setAllowFileAccess(false); settings.setAllowContentAccess(false); settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+   WebSettings settings=web.getSettings(); settings.setJavaScriptEnabled(true); settings.setGeolocationEnabled(false); settings.setSafeBrowsingEnabled(true); settings.setDomStorageEnabled(true); settings.setAllowFileAccess(false); settings.setAllowContentAccess(false); settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+   CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
    web.setWebViewClient(new WebViewClient(){
       @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){String scheme=req.getUrl().getScheme();return !"http".equalsIgnoreCase(scheme)&&!"https".equalsIgnoreCase(scheme);}
       @Override public void onPageFinished(WebView v,String url){if(!address.hasFocus())address.setText(url);}
    });
-   web.setWebChromeClient(new WebChromeClient(){@Override public void onProgressChanged(WebView v,int p){progress.setProgress(p);progress.setVisibility(p==100?View.GONE:View.VISIBLE);}});
+   web.setWebChromeClient(new WebChromeClient(){ @Override public void onPermissionRequest(PermissionRequest request){request.deny();} @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback){callback.invoke(origin,false,false);}@Override public void onProgressChanged(WebView v,int p){progress.setProgress(p);progress.setVisibility(p==100?View.GONE:View.VISIBLE);}});
    address.setOnEditorActionListener((v,id,event)->{if(id==EditorInfo.IME_ACTION_GO){go(address.getText().toString());return true;}return false;});
    setContentView(root);
    if(state==null||web.restoreState(state)==null)go("https://duckduckgo.com");
