@@ -23,22 +23,29 @@ public class Main extends Activity {
    ((InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(address.getWindowToken(),0);
    address.clearFocus();
  }
+ private android.graphics.drawable.GradientDrawable panel(int fill,int stroke,int radius) {
+   android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();
+   d.setColor(fill); d.setCornerRadius(radius*getResources().getDisplayMetrics().density); d.setStroke(1,stroke); return d;
+ }
+ private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
  private Button button(String label, Runnable action) {
-   Button b=new Button(this); b.setText(label); b.setMinWidth(0); b.setMinimumWidth(0); b.setOnClickListener(v->action.run()); return b;
+   Button b=new Button(this); b.setText(label); b.setTextColor(0xffeeeeee); b.setTextSize(15); b.setAllCaps(false); b.setBackground(panel(0xff101010,0xff303030,12)); b.setPadding(dp(10),0,dp(10),0); LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-2,dp(44)); bp.setMargins(dp(3),0,dp(3),0); b.setLayoutParams(bp); b.setMinWidth(0); b.setMinimumWidth(0); b.setOnClickListener(v->action.run()); return b;
  }
  @Override public void onCreate(Bundle state) {
    super.onCreate(state);
-   LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
-   LinearLayout bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL);
-   address=new EditText(this); address.setSingleLine(true); address.setHint("Search or enter URL"); address.setInputType(17); address.setImeOptions(EditorInfo.IME_ACTION_GO);
+   getWindow().setStatusBarColor(Color.BLACK); getWindow().setNavigationBarColor(Color.BLACK); getWindow().getDecorView().setSystemUiVisibility(0);
+   LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Color.BLACK);
+   TextView brand=new TextView(this); brand.setText("O B S I D I A N   /   RUSTBROWSER"); brand.setTextColor(0xffaaaaaa); brand.setTextSize(11); brand.setLetterSpacing(0.08f); brand.setPadding(dp(16),dp(12),dp(16),dp(10)); root.addView(brand);
+   LinearLayout bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL); bar.setPadding(dp(5),dp(4),dp(5),dp(8)); bar.setBackgroundColor(Color.BLACK);
+   address=new EditText(this); address.setSingleLine(true); address.setTextColor(0xffeeeeee); address.setHintTextColor(0xff888888); address.setTextSize(14); address.setPadding(dp(12),0,dp(12),0); address.setBackground(panel(0xff141414,0xff333333,16)); address.setHint("Search or enter URL"); address.setInputType(17); address.setImeOptions(EditorInfo.IME_ACTION_GO);
    bar.addView(button("‹",()->{if(web.canGoBack())web.goBack();}));
    bar.addView(button("›",()->{if(web.canGoForward())web.goForward();}));
-   bar.addView(address,new LinearLayout.LayoutParams(0,-2,1));
+   bar.addView(address,new LinearLayout.LayoutParams(0,dp(44),1));
    bar.addView(button("Go",()->go(address.getText().toString())));
    bar.addView(button("↻",()->web.reload()));
    root.addView(bar);
-   progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal); root.addView(progress,new LinearLayout.LayoutParams(-1,6));
-   web=new WebView(this); root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
+   progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal); progress.setProgressTintList(android.content.res.ColorStateList.valueOf(0xffdddddd)); progress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff222222)); root.addView(progress,new LinearLayout.LayoutParams(-1,dp(2)));
+   web=new WebView(this); web.setBackgroundColor(Color.BLACK); root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
    WebSettings settings=web.getSettings(); settings.setJavaScriptEnabled(true); settings.setGeolocationEnabled(false); settings.setSafeBrowsingEnabled(true); settings.setDomStorageEnabled(true); settings.setAllowFileAccess(false); settings.setAllowContentAccess(false); settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
    CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
    web.setWebViewClient(new WebViewClient(){
