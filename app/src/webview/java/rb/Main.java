@@ -18,7 +18,8 @@ public class Main extends Activity {
  private void go(String input) {
    String url=toUrl(input);
    Uri uri=Uri.parse(url);
-   if (!"https".equalsIgnoreCase(uri.getScheme()) && !"http".equalsIgnoreCase(uri.getScheme())) return;
+   if ("http".equalsIgnoreCase(uri.getScheme())) url=uri.buildUpon().scheme("https").build().toString();
+   else if (!"https".equalsIgnoreCase(uri.getScheme())) return;
    web.loadUrl(url);
    ((InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(address.getWindowToken(),0);
    address.clearFocus();
@@ -44,12 +45,13 @@ public class Main extends Activity {
    bar.addView(button("Go",()->go(address.getText().toString())));
    bar.addView(button("↻",()->web.reload()));
    root.addView(bar);
+   Button security=button("SECURITY  /  HTTPS FIRST",()->new android.app.AlertDialog.Builder(this).setTitle("Privacy & Security").setMessage("HTTPS-first navigation\nThird-party cookies blocked\nCamera, microphone and location denied\nLocal file access disabled\nSafe Browsing enabled\nInvalid certificates rejected by WebView\n\nThese protections do not hide activity from network providers or device administrators.").setPositiveButton("Close",null).show()); root.addView(security,new LinearLayout.LayoutParams(-1,dp(38)));
    progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal); progress.setProgressTintList(android.content.res.ColorStateList.valueOf(0xffdddddd)); progress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff222222)); root.addView(progress,new LinearLayout.LayoutParams(-1,dp(2)));
    web=new WebView(this); web.setBackgroundColor(Color.BLACK); root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
-   WebSettings settings=web.getSettings(); settings.setJavaScriptEnabled(true); settings.setGeolocationEnabled(false); settings.setSafeBrowsingEnabled(true); settings.setDomStorageEnabled(true); settings.setAllowFileAccess(false); settings.setAllowContentAccess(false); settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+   WebSettings settings=web.getSettings(); settings.setJavaScriptEnabled(true); settings.setGeolocationEnabled(false); settings.setSafeBrowsingEnabled(true); settings.setDomStorageEnabled(true); settings.setAllowFileAccess(false); settings.setAllowFileAccessFromFileURLs(false); settings.setAllowUniversalAccessFromFileURLs(false); settings.setAllowContentAccess(false); settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
    CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
    web.setWebViewClient(new WebViewClient(){
-      @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){String scheme=req.getUrl().getScheme();return !"http".equalsIgnoreCase(scheme)&&!"https".equalsIgnoreCase(scheme);}
+      @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){String scheme=req.getUrl().getScheme();if ("http".equalsIgnoreCase(scheme)) { if(req.isForMainFrame()) v.loadUrl(req.getUrl().buildUpon().scheme("https").build().toString()); return true; } return !"https".equalsIgnoreCase(scheme);}
       @Override public void onPageFinished(WebView v,String url){if(!address.hasFocus())address.setText(url);}
    });
    web.setWebChromeClient(new WebChromeClient(){ @Override public void onPermissionRequest(PermissionRequest request){request.deny();} @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback){callback.invoke(origin,false,false);}@Override public void onProgressChanged(WebView v,int p){progress.setProgress(p);progress.setVisibility(p==100?View.GONE:View.VISIBLE);}});
